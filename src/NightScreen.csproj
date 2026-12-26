@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationIcon>moon.ico</ApplicationIcon>
+    <AssemblyName>NightScreen</AssemblyName>
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <DebugType>none</DebugType>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="moon.ico" />
+  </ItemGroup>
+  <!-- Build with: dotnet publish
+       Do not use "-o ..": the SDK then ignores every source file under that folder. -->
+  <Target Name="CopyAppUp" AfterTargets="Publish">
+    <Copy SourceFiles="$(PublishDir)NightScreen.exe" DestinationFolder=".." />
+  </Target>
+</Project>

@@ -1,0 +1,161 @@
+<Window x:Class="NightScreen.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Night Screen" Icon="moon.ico" Width="440" SizeToContent="Height"
+        ResizeMode="CanMinimize" WindowStartupLocation="CenterScreen"
+        Background="#1B1A1F" Foreground="#ECE7E1" FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14">
+  <Window.Resources>
+    <BooleanToVisibilityConverter x:Key="Vis"/>
+    <SolidColorBrush x:Key="Amber" Color="#F0A55B"/>
+    <SolidColorBrush x:Key="Track" Color="#3A373F"/>
+    <SolidColorBrush x:Key="Muted" Color="#A8A19B"/>
+
+    <Style x:Key="Heading" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="15"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <Style x:Key="Note" TargetType="TextBlock">
+      <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+      <Setter Property="FontSize" Value="12.5"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+
+    <Style x:Key="TrackButton" TargetType="RepeatButton">
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="IsTabStop" Value="False"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="RepeatButton">
+            <Grid Background="Transparent">
+              <Border Height="6" CornerRadius="3" Background="{TemplateBinding Background}"/>
+            </Grid>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="Level" TargetType="Slider">
+      <Setter Property="Maximum" Value="100"/>
+      <Setter Property="SmallChange" Value="1"/>
+      <Setter Property="LargeChange" Value="10"/>
+      <Setter Property="IsMoveToPointEnabled" Value="True"/>
+      <Setter Property="Height" Value="32"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Slider">
+            <Track x:Name="PART_Track">
+              <Track.DecreaseRepeatButton>
+                <RepeatButton Style="{StaticResource TrackButton}" Command="Slider.DecreaseLarge" Background="{StaticResource Amber}"/>
+              </Track.DecreaseRepeatButton>
+              <Track.IncreaseRepeatButton>
+                <RepeatButton Style="{StaticResource TrackButton}" Command="Slider.IncreaseLarge" Background="{StaticResource Track}"/>
+              </Track.IncreaseRepeatButton>
+              <Track.Thumb>
+                <Thumb x:Name="Knob" Width="22" Height="22">
+                  <Thumb.Template>
+                    <ControlTemplate TargetType="Thumb">
+                      <Grid>
+                        <Ellipse Fill="#F7F2EC"/>
+                        <Ellipse x:Name="Ring" Stroke="{StaticResource Amber}" StrokeThickness="3"
+                                 Visibility="{Binding IsKeyboardFocused, RelativeSource={RelativeSource AncestorType=Slider}, Converter={StaticResource Vis}}"/>
+                      </Grid>
+                    </ControlTemplate>
+                  </Thumb.Template>
+                </Thumb>
+              </Track.Thumb>
+            </Track>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="Switch" TargetType="CheckBox">
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="CheckBox">
+            <Border x:Name="Focus" CornerRadius="15" BorderThickness="2" BorderBrush="Transparent" Padding="2" Background="Transparent">
+              <Border x:Name="Body" Width="46" Height="24" CornerRadius="12" Background="{StaticResource Track}">
+                <Ellipse x:Name="Dot" Width="18" Height="18" Margin="3" Fill="#F7F2EC" HorizontalAlignment="Left"/>
+              </Border>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="Body" Property="Background" Value="{StaticResource Amber}"/>
+                <Setter TargetName="Dot" Property="HorizontalAlignment" Value="Right"/>
+                <Setter TargetName="Dot" Property="Fill" Value="#1B1A1F"/>
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="Focus" Property="BorderBrush" Value="#F7F2EC"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+  </Window.Resources>
+
+  <StackPanel Margin="24,18,24,24">
+    <DockPanel>
+      <CheckBox x:Name="NightSwitch" DockPanel.Dock="Right" Style="{StaticResource Switch}"
+                AutomationProperties.Name="Night screen" Checked="NightSwitch_Changed" Unchecked="NightSwitch_Changed"/>
+      <StackPanel>
+        <TextBlock x:Name="Status" FontSize="24" FontWeight="SemiBold"/>
+        <TextBlock x:Name="NextChange" Style="{StaticResource Note}" FontSize="14"/>
+      </StackPanel>
+    </DockPanel>
+
+    <DockPanel Margin="0,26,0,0">
+      <TextBlock x:Name="DayValue" DockPanel.Dock="Right" Style="{StaticResource Note}" VerticalAlignment="Center"/>
+      <TextBlock Text="Brightness" Style="{StaticResource Heading}"/>
+    </DockPanel>
+    <Slider x:Name="DaySlider" Style="{StaticResource Level}" AutomationProperties.Name="Brightness" ValueChanged="Level_Changed"/>
+
+    <DockPanel Margin="0,16,0,0">
+      <TextBlock x:Name="NightValue" DockPanel.Dock="Right" Style="{StaticResource Note}" VerticalAlignment="Center"/>
+      <TextBlock Text="Night brightness" Style="{StaticResource Heading}"/>
+    </DockPanel>
+    <Slider x:Name="NightSlider" Style="{StaticResource Level}" AutomationProperties.Name="Night brightness" ValueChanged="Level_Changed"/>
+
+    <DockPanel Margin="0,16,0,0">
+      <TextBlock x:Name="WarmthValue" DockPanel.Dock="Right" Style="{StaticResource Note}" VerticalAlignment="Center"/>
+      <TextBlock Text="Night warmth" Style="{StaticResource Heading}"/>
+    </DockPanel>
+    <Slider x:Name="WarmthSlider" Style="{StaticResource Level}" AutomationProperties.Name="Night warmth" ValueChanged="Level_Changed"/>
+
+    <Border Height="1" Background="#322F37" Margin="0,20,0,16"/>
+
+    <DockPanel>
+      <CheckBox x:Name="TimerSwitch" DockPanel.Dock="Right" Style="{StaticResource Switch}"
+                AutomationProperties.Name="Night screen timer" Checked="TimerSwitch_Changed" Unchecked="TimerSwitch_Changed"/>
+      <TextBlock Text="Timer" Style="{StaticResource Heading}" VerticalAlignment="Center"/>
+    </DockPanel>
+
+    <StackPanel x:Name="TimerPanel">
+      <Grid Margin="0,12,0,0">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition/><ColumnDefinition Width="16"/><ColumnDefinition/>
+        </Grid.ColumnDefinitions>
+        <StackPanel>
+          <TextBlock Text="Turn on at" Style="{StaticResource Note}" Margin="0,0,0,4"/>
+          <ComboBox x:Name="OnBox" IsEditable="True" MaxDropDownHeight="240" HorizontalAlignment="Stretch" AutomationProperties.Name="Turn on at"/>
+        </StackPanel>
+        <StackPanel Grid.Column="2">
+          <TextBlock Text="Turn off at" Style="{StaticResource Note}" Margin="0,0,0,4"/>
+          <ComboBox x:Name="OffBox" IsEditable="True" MaxDropDownHeight="240" HorizontalAlignment="Stretch" AutomationProperties.Name="Turn off at"/>
+        </StackPanel>
+      </Grid>
+      <!-- One day from midnight to midnight: amber is night, the light line is now. -->
+      <Canvas x:Name="DayBar" Height="20" Margin="0,16,0,0" SizeChanged="DayBar_SizeChanged"/>
+      <Grid Margin="0,2,0,0">
+        <TextBlock x:Name="LabelStart" Style="{StaticResource Note}"/>
+        <TextBlock x:Name="LabelNoon" Style="{StaticResource Note}" HorizontalAlignment="Center"/>
+        <TextBlock x:Name="LabelEnd" Style="{StaticResource Note}" HorizontalAlignment="Right"/>
+      </Grid>
+    </StackPanel>
+
+    <TextBlock x:Name="Message" Style="{StaticResource Note}" Margin="0,16,0,0"/>
+  </StackPanel>
+</Window>
