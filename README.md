@@ -38,3 +38,7 @@ dotnet publish
 ```
 
 The finished `NightScreen.exe` is copied to the folder above `src`.
+
+## License
+
+[MIT](LICENSE)
